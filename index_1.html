@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lift the sun</title>
+<meta name="description" content="The first sunrise of 2027 is waiting. It is too heavy to lift alone. Takes 30 seconds.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Lift the first sunrise of 2027">
+<meta property="og:description" content="It is too heavy to lift alone. Takes 30 seconds.">
+<meta property="og:url" content="https://YOUR-GITHUB-NAME.github.io/lift-the-sun/">
+<meta property="og:image" content="https://YOUR-GITHUB-NAME.github.io/lift-the-sun/preview.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Young+Serif&display=swap">
+<style>
+:root{--cream:#fff3dc;--ink:#2c1a35;--sun:#ffb13d;--rose:#b8325a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#17112f;color:var(--cream);color-scheme:light;font:17px/1.5 Figtree,system-ui,sans-serif;overflow:hidden}
+h1,h2{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+button,input{font:inherit}
+button{cursor:pointer;min-height:44px}
+:focus-visible{outline:3px solid var(--rose);outline-offset:3px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#stage{position:fixed;inset:0;height:100dvh;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;outline-offset:-6px}
+canvas.held{cursor:grabbing}
+#say{position:absolute;left:0;right:0;top:clamp(56px,9dvh,96px);padding:0 24px;text-align:center;pointer-events:none;transition:color .8s}
+#say h1{font-size:clamp(32px,5.6vw,52px);max-width:15em;margin-inline:auto;transition:opacity .35s}
+#say p{margin:10px auto 0;max-width:34em;transition:opacity .35s}
+#say.swap h1,#say.swap p{opacity:0}
+.day #say{color:var(--ink)}
+#snd{position:absolute;right:12px;top:8px;background:none;border:0;color:inherit;padding:0 12px;font-size:15px;transition:color .8s}
+.day #snd{color:var(--ink)}
+</style>
+<div id="stage">
+  <canvas id="c" tabindex="0" role="slider" aria-label="The sun. Drag up, or hold the up arrow key, to lift it." aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></canvas>
+  <div id="say" aria-live="polite"><h1 id="big">The first sunrise of 2027 is waiting.</h1><p id="small">Lift it.</p></div>
+  <button id="snd" type="button" aria-pressed="true">Sound on</button>
+
+<style>
+.sheet{position:absolute;left:50%;bottom:max(16px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(520px,calc(100% - 32px));background:#fff8ea;color:var(--ink);border-radius:22px;padding:20px 22px 16px;box-shadow:0 18px 50px #2c1a3540;animation:up .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{opacity:0;transform:translate(-50%,40px)}}
+.sheet h2{font-size:25px}
+.sheet p{margin:6px 0 0}
+.sheet{max-height:calc(100dvh - 60px);overflow-y:auto}
+.sheet form{margin-top:12px;display:grid;gap:10px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.sheet label{font-size:15px;font-weight:600;display:grid;gap:4px}
+.sheet label.tick{display:flex;gap:10px;align-items:center;font-weight:400;min-height:44px}
+.sheet .tick input{flex:none;width:22px;height:22px;min-height:0;padding:0;accent-color:var(--rose)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 4px 6px;margin:0 -4px}
+.chips button{flex:none;max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:2px solid #d9b98d;background:#fff;color:var(--ink);border-radius:12px;padding:0 14px;font-size:15px}
+.chips button[aria-pressed=true]{background:var(--sun);border-color:var(--sun);font-weight:600}
+.sheet .q{font-weight:600;font-size:15px;margin:0}
+#pic{display:block;max-width:100%;max-height:50dvh;margin:12px auto;border-radius:14px;box-shadow:0 6px 20px #2c1a3533}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}.row .go{flex:1 1 200px}
+.mail{font-size:15px;color:#6b5262;border-bottom:1px solid #e6cfa8;padding-bottom:10px;margin-bottom:12px}
+#list{max-height:clamp(120px,24dvh,300px);overflow-y:auto;padding:2px}
+#list div{padding-bottom:12px}
+.err{color:#a3183f;font-weight:600;font-size:15px;margin:0}
+.row .alt{background:#fff;color:var(--rose);border:2px solid var(--rose)}
+.sheet textarea,.sheet input{width:100%;min-height:48px;padding:10px 14px;font:inherit;resize:none;border:2px solid #d9b98d;border-radius:12px;background:#fff;color:var(--ink)}
+.go{min-height:48px;padding:0 20px;border:0;border-radius:12px;background:var(--rose);color:#fff;font-weight:600}
+.feel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}
+.feel button{min-height:44px;font-size:15px;padding:6px;border:2px solid #d9b98d;border-radius:12px;background:#fff;color:var(--ink);font-weight:600;line-height:1.2}
+.feel button[aria-pressed=true]{background:var(--sun);border-color:var(--sun)}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 14px;margin-top:8px;font-size:14px;color:#6b5262}
+.foot span{flex:1 1 230px}
+.foot button{border:0;background:none;color:var(--rose);font-weight:600;padding:0}
+.goal{overflow-wrap:anywhere;font-weight:600}
+</style>
+  <section class="sheet" id="ask" hidden>
+    <h2>What goals do you want to lift in 2027?</h2>
+    <form id="f"><textarea id="goals" rows="3" maxlength="1200" aria-label="Your goals for 2027, one on each line" placeholder="Write as many as you like. Each line becomes a kite."></textarea>
+      <div id="pick" hidden><p class="q">Which one will you lift first?</p><div class="chips" id="firsts"></div></div>
+      <button class="go">Fly these goals</button></form>
+    <div class="foot"><span id="note">Demo: the hands and names are samples.</span><button type="button" class="again">Play again</button></div>
+  </section>
+  <section class="sheet" id="who" hidden>
+    <h2>Where should I send your sky each month?</h2>
+    <form id="w"><div class="two"><label>Your name<input id="name" maxlength="40" autocomplete="name" required></label><label>Email<input id="email" type="email" maxlength="120" autocomplete="email" required></label></div>
+      <label>One line to yourself, sealed until 31 December 2027<input id="letter" maxlength="160" autocomplete="off" placeholder="Optional"></label>
+      <label class="tick"><input type="checkbox" id="lend">Let my first name appear on my hand when I help others</label>
+      <input id="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px">
+      <button class="go" id="make">Make my card</button><p class="err" id="err" role="alert" hidden></p></form>
+    <div class="foot"><span id="promise">Demo: nothing is saved or sent.</span><button type="button" class="back">Back to goals</button></div>
+  </section>
+  <section class="sheet" id="card" hidden>
+    <h2 id="cardh">Happy New Year!</h2>
+    <img id="pic" alt="Your card: a sunrise with your goals flying as kites">
+    <p class="q">Tap a goal to hide its words on the card</p><div class="chips" id="hides"></div>
+    <div class="row" id="keep" hidden><button type="button" class="go" id="down">Download my card</button><button type="button" class="go alt" id="share" hidden>Share it</button></div>
+    <div class="foot"><span id="sealed">To keep the card, press and hold it, or right-click it.</span><button type="button" class="again">Play again</button></div>
+  </section>
+  <section class="sheet" id="month" hidden>
+    
+    <h2 id="subj">How is it going?</h2><p id="body" style="margin-bottom:12px">Have you uplifted it? Tap an answer and watch your sky.</p>
+    <div id="list"></div>
+    <label>Anything to tell Abhinav?<input id="word" maxlength="300" autocomplete="off" placeholder="Optional"></label>
+    <div class="row"><button type="button" class="go" id="upd">Save and see my card</button></div><p class="err" id="err2" role="alert" hidden></p>
+    <div class="foot"><span id="reply">You can also just reply to the email.</span></div>
+  </section>
+  <section class="sheet" id="bye" hidden>
+    <h2 id="byeh">Stop the monthly emails?</h2><p id="byep">Your goals stay yours. Abhinav will stop writing.</p>
+    <div class="row"><button type="button" class="go" id="stop">Stop the emails</button></div><p class="err" id="err3" role="alert" hidden></p>
+  </section>
+</div>
+<script>
+/* Paste your Google Apps Script web app address between the quotes. Until then the page is a demo and nothing is saved. */
+const API='PASTE-YOUR-WEB-APP-URL-HERE';
+</script>
+<script>
+{
+const LIVE=/^https:\/\/script\.google\.com\//.test(API);
+const $=i=>document.getElementById(i),cv=$('c'),main=cv.getContext('2d'),stage=$('stage'),T=Math.PI*2;
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t,ease=t=>1-Math.pow(1-t,3);
+const HELPERS=21,SOLO=.42;
+
+/* ---------- colour of the morning: stops at p = 0, .4, .72, 1 ---------- */
+const AT=[0,.4,.72,1],hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const PAL=Object.fromEntries(Object.entries({
+  top:['#130f2d','#2d2a62','#5f86bd','#6fbbe2'],
+  mid:['#2b1c47','#8b4877','#efa58c','#c3e6ec'],
+  low:['#7a3551','#f3805f','#ffd18a','#fff1c9'],
+  far:['#2a1d42','#6b426f','#a98299','#8fa9c4'],
+  snow:['#46305c','#e88f86','#ffe3c4','#ffffff'],
+  near:['#1f1736','#4a3158','#6f6a86','#5f8a96'],
+  floor:['#181230','#38284c','#5d7061','#7fae6d'],
+  hill:['#0f0b22','#211936','#2f4a42','#3f7a4e'],
+  tree:['#0a0719','#171029','#1f3733','#2a5a40'],
+  wall:['#1b1430','#3d2944','#c98f74','#f6e2c4'],
+  roof:['#120c24','#2c1c36','#8b3f4a','#b8455a'],
+  river:['#3a2450','#d9786a','#ffd9a6','#a9dcea']}).map(([k,v])=>[k,v.map(hex)]));
+let P=0;
+const col=(k,a=1)=>{let i=0;while(i<2&&P>AT[i+1])i++;const t=clamp((P-AT[i])/(AT[i+1]-AT[i])),A=PAL[k][i],B=PAL[k][i+1];
+  return `rgba(${A.map((v,j)=>Math.round(mix(v,B[j],t)))},${a})`};
+
+/* ---------- scene geometry ---------- */
+let x=main,W,H,R,hor,sprites,far,near,stars,trees;
+const rnd=s=>()=>(s=(s*16807)%2147483647)/2147483647;
+function ridge(base,amp,seed,dip){
+  const p=new Path2D();p.moveTo(0,H);
+  for(let i=0;i<=160;i++){const u=i/160,v=u*Math.max(1,W/700);
+    const n=Math.abs(Math.sin(v*5.1+seed))*.55+Math.abs(Math.sin(v*11.7+seed*2.3))*.28+Math.abs(Math.sin(v*29+seed*5))*.1+Math.sin(v*61+seed)*.03;
+    p.lineTo(u*W,base-amp*n*(1-dip*Math.exp(-(((u-.5)*W/(R*2.6))**2))));}
+  p.lineTo(W,H);p.closePath();return p}
+function hand(c){ /* fingers point up, fingertip at y=0 */
+  const s=document.createElement('canvas'),k=2;s.width=60*k;s.height=120*k;const g=s.getContext('2d');g.scale(k,k);
+  g.lineCap=g.lineJoin='round';g.strokeStyle=g.fillStyle=c;
+  for(const [a,b,d,e,w] of [[20,38,14,13,7],[27,36,25,6,7.4],[34,36,36,7,7.2],[41,39,46,15,6.4],[20,54,7,37,7.6]]){g.lineWidth=w;g.beginPath();g.moveTo(a,b);g.lineTo(d,e);g.stroke()}
+  g.beginPath();g.moveTo(16,38);g.quadraticCurveTo(30,30,45,38);g.quadraticCurveTo(46,56,39,66);g.lineTo(38,120);g.lineTo(23,120);g.lineTo(22,67);g.quadraticCurveTo(14,56,16,38);g.fill();
+  g.strokeStyle='#7a2c4a55';g.lineWidth=1.3;for(const [a,b,d,e,m,n] of [[21,48,31,42,42,45],[22,55,31,52,38,54]]){g.beginPath();g.moveTo(a,b);g.quadraticCurveTo(d,e,m,n);g.stroke()}
+  g.globalCompositeOperation='destination-in';const f=g.createLinearGradient(0,60,0,118);f.addColorStop(0,'#000');f.addColorStop(1,'#0000');g.fillStyle=f;g.fillRect(0,0,60,120);return s}
+function size(){
+  const b=stage.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=b.width*d;cv.height=b.height*d;main.setTransform(d,0,0,d,0,0);layout(b.width,b.height)}
+function layout(w,h){W=w;H=h;
+  R=clamp(Math.min(W,H)*.105,42,84);hor=H*.63;
+  far=ridge(hor+R*.25,H*.24,1.3,.86);near=ridge(hor+H*.06,H*.13,4.2,.9);
+  const r=rnd(77);stars=Array.from({length:110},()=>[r()*W,r()*hor*.95,r()*1.3+.4,r()*T]);
+  trees=Array.from({length:Math.round(clamp(W/42,9,30))},()=>{const u=r();return [u<.5?u*.62:1-(1-u)*.62,r()]}).sort((a,b)=>a[1]-b[1]);
+  sprites=sprites||['#ffd08a','#ff9f86','#f58aa0','#ffbf4d','#fffaf0','#c94f8c'].map(hand)}
+const hillY=u=>u<.5?H*(.76+.30*Math.pow(u/.46,2.2)):H*(.73+.33*Math.pow((1-u)/.46,2));
+const sunY=()=>mix(hor+R*.42,H*.37,P);
+
+/* ---------- state ---------- */
+const SHEETS=['ask','who','card','month','bye'],FIELDS=['goals','name','email','letter'];let goals=[],kites=[],first=0,ans=[],hid=new Set(),month='',touch=-1,all=[],crowd=[],token='',petals=[];
+const NOTE=LIVE?'Named hands belong to people who lifted before you.':'Demo: the hands and names are samples.';
+const NAMES=['Riya','Arjun','Meera','Kabir','Ananya','Rohan','Sana','Vikram','Isha','Dev','Farah','Nikhil','Pooja','Aman','Tara','Yash','Neha','Imran','Kavya','Sahil','Diya'];
+let held=false,keyUp=false,goalP=0,v=0,struggle=0,helpT=-1,joined=0,done=false,doneT=0,stage2=-1,idle=0,py=0,px=0,x0=0,rec=[],recT=0,prev=null,used=false,clock=0,helpers=[];
+try{prev=JSON.parse(localStorage.getItem('lts-hand'))}catch{}
+function reset(){
+  P=goalP=v=struggle=joined=doneT=idle=0;helpT=stage2=-1;done=used=false;rec=[];helpers=[];
+  const r=rnd(1+Math.floor(Math.random()*1e6));
+  let t=0;for(let i=0;i<HELPERS;i++){const row=i%2,n=Math.ceil(i/2)*(i%4<2?1:-1);
+    helpers.push({t,n:LIVE?(crowd[i]?.n||''):NAMES[i],hp:LIVE?crowd[i]?.p:null,a:clamp(n*.135,-1.42,1.42)+(r()-.5)*.05,d:row?.62:.1,s:.8+r()*.25,c:Math.floor(r()*4),w:r()*T,from:[W*(.5+(r()-.5)*1.3),H+90],own:!LIVE&&i===0&&Array.isArray(prev)&&prev.length>4});
+    t+=i===0?1.9:i===1?1.3:i===2?.9:mix(.6,.22,i/HELPERS)}
+  stage.classList.remove('day');for(const i of SHEETS)$(i).hidden=true;goals=[];kites=[];first=0;ans=[];hid=new Set();month='';
+  say('The first sunrise of 2027 is waiting.','Lift it.')}
+function reset2(){helpers.forEach((h,i)=>{h.n=crowd[i]?.n||'';h.hp=crowd[i]?.p})}
+let sayId,said;
+function say(a,b=''){const s=$('say');if(said===a+b)return;said=a+b;s.classList.add('swap');clearTimeout(sayId);
+  sayId=setTimeout(()=>{$('big').textContent=a;$('small').textContent=b;s.classList.remove('swap')},calm?0:330)}
+
+/* ---------- sound ---------- */
+let ac,master,filt,on=true;
+function wake(){if(ac){ac.resume?.();return}const A=window.AudioContext||window.webkitAudioContext;if(!A)return;
+  try{ac=new A();master=ac.createGain();master.gain.value=on?.5:0;master.connect(ac.destination);
+  filt=ac.createBiquadFilter();filt.type='lowpass';filt.frequency.value=160;const g=ac.createGain();g.gain.value=.1;filt.connect(g);g.connect(master);
+  for(const [f,d] of [[73.4,-4],[110,3],[146.8,5],[220,-3],[293.7,4]]){const o=ac.createOscillator();o.type='sawtooth';o.frequency.value=f;o.detune.value=d;o.connect(filt);o.start()}}catch{ac=null}}
+function bell(f,d=1.8,g=.16,w=0){if(!ac)return;const t=ac.currentTime+w,o=ac.createOscillator(),e=ac.createGain();o.type='sine';o.frequency.value=f;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(g,t+.02);e.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(e);e.connect(master);o.start(t);o.stop(t+d)}
+const SCALE=[293.7,329.6,370,440,493.9,587.3,659.3,740,880,987.8,1174.7];
+$('snd').onclick=()=>{on=!on;wake();if(master)master.gain.setTargetAtTime(on?.5:0,ac.currentTime,.05);$('snd').textContent=on?'Sound on':'Sound off';$('snd').setAttribute('aria-pressed',on)};
+
+/* ---------- input ---------- */
+cv.addEventListener('pointerdown',e=>{if(done)return;wake();held=used=true;cv.classList.add('held');try{cv.setPointerCapture(e.pointerId)}catch{}py=e.clientY;px=x0=e.clientX;goalP=P});
+cv.addEventListener('pointermove',e=>{if(!held)return;goalP=clamp(goalP+(py-e.clientY)/(H*.42),0,1.25);py=e.clientY;px=e.clientX});
+const drop=()=>{held=false;cv.classList.remove('held')};
+for(const n of ['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(n,drop);
+cv.addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key===' '){e.preventDefault();if(!done){wake();keyUp=used=true}}});
+addEventListener('keyup',()=>keyUp=false);addEventListener('blur',()=>{keyUp=false;drop()});
+
+/* ---------- rules: light at first, too heavy alone, possible together ---------- */
+function step(dt){
+  clock+=dt;const act=(held||keyUp)&&!done;if(!used)idle+=dt;
+  if(keyUp&&!held)goalP=clamp(P+.3,0,1.25);
+  const strong=helpers.reduce((s,h)=>s+(h.k>=1?1:0),0),cap=mix(SOLO,1.02,strong/HELPERS);
+  if(done){doneT+=dt;P+=(1-P)*Math.min(1,dt*2.5)}
+  else if(act){
+    const want=Math.min(goalP,cap),sp=mix(.2,.34,strong/HELPERS)*(P>SOLO*.6&&!strong?.5:1);
+    P+=clamp(want-P,-.3*dt,sp*dt);
+    if(P>SOLO*.72)struggle+=dt;
+    if(struggle>.5&&helpT<0)say('It is heavy.','Too heavy for one person. Keep holding.');
+    recT+=dt;if(recT>.1&&rec.length<160){recT=0;rec.push(Math.round((px-x0)/W*1000)/1000)}
+  }else{P=Math.max(0,P-dt*mix(.13,.015,strong/HELPERS));if(P>.02&&used&&helpT<0)say('It slips back down.','Hold it up a little longer.')}
+  if(struggle>2.6&&helpT<0)helpT=0;
+  if(helpT>=0){helpT+=dt;let n=0;for(const h of helpers){h.k=clamp((helpT-h.t)/1.1);if(helpT>h.t)n++;if(h.k>=1&&!h.rung){h.rung=1;bell(SCALE[Math.min(10,Math.floor(joined/2))]);joined++;navigator.vibrate?.(12)}}
+    if(!done){if(n===1)say(helpers[0].own?'Your own hand came back.':helpers[0].n?helpers[0].n+' is helping.':'Here comes a hand.',helpers[0].own?'You left it here last time. Now it helps you.':helpers[0].n?'Someone who lifted before you.':'Keep holding.');
+      else if(n===2)say(helpers[1].n?helpers[1].n+' too.':'And another.','');else if(n>3)say('Together now.','Keep lifting.')}}
+  if(!done&&P>.955){done=true;drop();keyUp=false;say('Happy New Year 2027','We lifted it together.');
+    [293.7,370,440,587.3,740,880,1174.7].forEach((f,i)=>bell(f,4,.15,i*.13));
+    try{localStorage.setItem('lts-hand',JSON.stringify(rec))}catch{}prev=rec}
+  if(done&&doneT>3.2&&stage2<0)show(0)
+  stage.classList.toggle('day',P>.66);
+  if(filt)filt.frequency.setTargetAtTime(mix(150,1500,P*P),ac.currentTime,.1);
+  const n=Math.round(P*100);if(cv.getAttribute('aria-valuenow')!=n)cv.setAttribute('aria-valuenow',n)}
+
+/* ---------- drawing ---------- */
+function putHand(i,X,Y,rot,s,a){x.save();x.translate(X,Y);x.rotate(rot);x.globalAlpha=a;x.scale(s,s);x.drawImage(sprites[i],-30,-6,60,120);x.restore()}
+function draw(card){
+  const strong=joined/HELPERS,shake=!calm&&(held||keyUp)&&P>SOLO*.72&&!done?(1-strong)*1.8:0;
+  const sx=W/2+Math.sin(clock*47)*shake,sy=sunY()+Math.sin(clock*39)*shake*.6;
+  let g=x.createLinearGradient(0,0,0,hor+R*.3);g.addColorStop(0,col('top'));g.addColorStop(.55,col('mid'));g.addColorStop(1,col('low'));x.fillStyle=g;x.fillRect(0,0,W,H);
+  const sa=clamp(1-P*2.1);if(sa>0){x.fillStyle='#fff3dc';for(const s of stars){x.globalAlpha=sa*(.45+.4*Math.sin(clock*1.3+s[3]));x.beginPath();x.arc(s[0],s[1],s[2],0,T);x.fill()}x.globalAlpha=1}
+  if(P>.35){const a=clamp((P-.35)*2)*.13;x.save();x.translate(sx,sy);x.rotate(calm?0:clock*.03);x.fillStyle=`rgba(255,244,205,${a})`;for(let i=0;i<14;i++){x.rotate(T/14);x.beginPath();x.moveTo(-R*.2,0);x.lineTo(-R*1.5,-H);x.lineTo(R*1.5,-H);x.lineTo(R*.2,0);x.fill()}x.restore()}
+  const gr=R*mix(4.2,8,P);g=x.createRadialGradient(sx,sy,R*.5,sx,sy,gr);g.addColorStop(0,`rgba(255,190,110,${mix(.62,.75,P)})`);g.addColorStop(.35,`rgba(255,140,90,${mix(.24,.22,P)})`);g.addColorStop(1,'rgba(255,140,90,0)');x.fillStyle=g;x.fillRect(sx-gr,sy-gr,gr*2,gr*2);
+  g=x.createLinearGradient(0,sy-R,0,sy+R);g.addColorStop(0,P>.6?'#fff6d2':'#ffd772');g.addColorStop(1,P>.6?'#ffc84f':'#ff7d45');x.fillStyle=g;x.beginPath();x.arc(sx,sy,R,0,T);x.fill();
+  /* clouds */
+  if(P>.45){x.fillStyle=`rgba(255,250,238,${clamp((P-.45)*1.4)*.75})`;for(const [u,y,s,k] of [[.12,.36,1,5],[.86,.31,1.25,-4],[.74,.47,.7,6]]){const X=u*W+(calm?0:Math.sin(clock*.05*k)*14),Y=y*H,q=R*s*.62;x.beginPath();x.ellipse(X,Y,q*2,q*.32,0,0,T);x.ellipse(X-q*.5,Y-q*.22,q*.7,q*.42,0,0,T);x.ellipse(X+q*.45,Y-q*.3,q*.85,q*.55,0,0,T);x.fill()}}
+  g=x.createLinearGradient(0,hor-H*.2,0,hor);g.addColorStop(0,col('snow'));g.addColorStop(.5,col('far'));x.fillStyle=g;x.fill(far);
+  x.fillStyle=col('near');x.fill(near);
+  /* valley and river */
+  const fy=hor+H*.045;x.fillStyle=col('floor');x.beginPath();x.moveTo(0,fy+H*.02);x.quadraticCurveTo(W/2,fy-H*.012,W,fy+H*.02);x.lineTo(W,H);x.lineTo(0,H);x.fill();
+  x.beginPath();x.moveTo(W*.5-3,fy);x.bezierCurveTo(W*.62,H*.75,W*.33,H*.8,W*.3,H);x.lineTo(W*.74,H);x.bezierCurveTo(W*.56,H*.82,W*.72,H*.75,W*.5+4,fy);x.fillStyle=col('river');x.fill();
+  x.save();x.clip();x.fillStyle=`rgba(255,226,150,${.25+P*.4})`;for(let i=0;i<16;i++){const t=i/16,y=mix(fy+4,H,t*t*.9+t*.1),w=mix(5,R*1.4,t)*(1+.25*Math.sin(clock*1.6+i*1.9));x.beginPath();x.ellipse(W*.5+Math.sin(i*2.1)*w*.25,y,w,1+t*3,0,0,T);x.fill()}x.restore();
+  /* near hills */
+  x.fillStyle=col('hill');for(const s of [0,1]){x.beginPath();x.moveTo(s*W,H);for(let i=0;i<=30;i++){const u=s?1-i/30*.48:i/30*.48;x.lineTo(u*W,hillY(u))}x.lineTo(s?W*.52:W*.48,H);x.fill()}
+  const k=clamp(H/800,.7,1.25);
+  for(const [u,r] of trees){const X=u*W,Y=hillY(u)+4+r*H*.05,h=(30+r*26)*k;x.fillStyle=col('tree');for(let j=0;j<3;j++){const w=h*(.2+j*.075),y=Y-h+j*h*.26;x.beginPath();x.moveTo(X,y);x.lineTo(X+w,y+h*.42);x.lineTo(X-w,y+h*.42);x.fill()}x.fillRect(X-1.5,Y-h*.1,3,h*.16)}
+  const lamp=clamp(1.15-P*1.3);
+  for(const [u,s] of [[.075,1],[.17,.8],[.245,.68],[.9,.85],[.8,.7]]){const X=u*W,q=30*s*k,Y=hillY(u)+q*.55;x.fillStyle=col('wall');x.fillRect(X-q*.65,Y-q*.8,q*1.3,q*.9);x.fillStyle=col('roof');x.beginPath();x.moveTo(X-q*.9,Y-q*.74);x.lineTo(X-q*.45,Y-q*1.3);x.lineTo(X+q*.45,Y-q*1.3);x.lineTo(X+q*.9,Y-q*.74);x.fill();
+    x.fillStyle=lamp>.1?`rgba(255,200,105,${lamp})`:col('roof',.6);x.fillRect(X-q*.42,Y-q*.52,q*.27,q*.3);x.fillRect(X+q*.15,Y-q*.52,q*.27,q*.3)}
+  /* morning life: kite and birds */
+  if(done&&!goals.length){const a=clamp(doneT/1.5),kx=W*.2+(calm?0:Math.sin(clock*.7)*12),ky=mix(H*.62,H*.44,ease(clamp(doneT/3)));x.globalAlpha=a;x.strokeStyle='#2c1a3566';x.lineWidth=1;x.beginPath();x.moveTo(kx,ky+16);x.quadraticCurveTo(W*.13,H*.66,W*.09,hillY(.09)-22);x.stroke();
+    x.save();x.translate(kx,ky);x.rotate(.35);for(const [c,s] of [['#d83a63',-1],['#ffb13d',1]]){x.fillStyle=c;x.beginPath();x.moveTo(0,-20);x.lineTo(16*s,0);x.lineTo(0,20);x.fill()}x.restore();x.globalAlpha=1}
+  if(done){x.globalAlpha=clamp(doneT/1.5);x.strokeStyle='#2c1a35';x.lineWidth=2;x.lineCap='round';for(let i=0;i<7;i++){const X=((doneT*26+i*31+W*.55)%(W+80))-30,Y=H*.3+Math.abs(i-3)*11,f=calm?4:4+Math.sin(clock*7+i)*4;x.beginPath();x.moveTo(X-8,Y-f);x.quadraticCurveTo(X-3,Y-f*.4,X,Y);x.quadraticCurveTo(X+3,Y-f*.4,X+8,Y-f);x.stroke()}x.globalAlpha=1}
+  drawKites(card);if(card)return;
+  if(stage2===2&&!calm){if(!petals.length)petals=Array.from({length:70},()=>({x:Math.random(),y:-Math.random()*1.1,v:.1+Math.random()*.12,r:Math.random()*T,c:['#ff9a2e','#ffc93d','#d83a63','#fff3dc'][Math.floor(Math.random()*4)]}));
+    for(const q of petals){const y=(q.y+=q.v/60);if(y>1.05)q.y=-.05;x.save();x.translate((q.x+Math.sin(clock+q.r)*.02)*W,y*H);x.rotate(q.r+clock);x.fillStyle=q.c;x.beginPath();x.ellipse(0,0,7,3.6,0,0,T);x.fill();x.restore()}}else petals=[];
+  /* hands */
+  const hs=R/62,off=done?clamp(1-(doneT-1.6)/1.6):1;
+  if(off>0){
+    for(const h of helpers){const e=ease(h.k||0);if(!h.k)continue;const pa=h.own?prev:h.hp,w=pa&&pa.length>4?(+pa[Math.floor(clock*10)%pa.length]||0)*60:Math.sin(clock*2.2+h.w)*2.5;
+      const d=R*(1.0+h.d),tx=sx+Math.sin(h.a)*d+w,ty=sy+Math.cos(h.a)*d,X=mix(h.from[0],tx,e),Y=mix(h.from[1],ty,e)+(done?ease(1-off)*70:0);
+      putHand(h.own?5:h.c,X,Y,-h.a*e,h.s*hs*.95,clamp(h.k*2)*off);
+      const ta=off*clamp(h.k*3)*(1-clamp((helpT-h.t-1.5)/.4));if(ta>0&&(h.own||h.n)){x.globalAlpha=ta;x.font='600 15px Figtree,system-ui,sans-serif';x.textAlign='center';const nm=h.own?'You':h.n,w2=x.measureText(nm).width/2+9,X2=clamp(X+Math.sin(h.a)*R*.75,w2+4,W-w2-4),Y2=Y+R*1.1+(helpers.indexOf(h)%4)*27;x.fillStyle='#2c1a35';x.beginPath();x.roundRect(X2-w2,Y2-15,w2*2,24,12);x.fill();x.fillStyle='#fff3dc';x.fillText(nm,X2,Y2+2.5);x.globalAlpha=1}}
+    if(held||keyUp||(done&&off>0))putHand(4,sx+(held?clamp((px-x0)*.06,-9,9):0),sy+R*.86+(done?ease(1-off)*70:0),0,hs*1.22,off)}
+  /* invitation */
+  if(!used){const t=calm?.5:(clock%2.2)/2.2,a=Math.sin(t*Math.PI)*clamp(idle-.8);putHand(4,W/2,sy+R*.75-t*R*1.5+R*.5,0,hs*1.15,a*.95)}
+}
+
+size();reset();
+/* ---------- goals become kites ---------- */
+const DUO=[['#d83a63','#ff8a5c'],['#2f7fb8','#7fd0e0'],['#7a4bb0','#e58ac0'],['#1f8a70','#a8d86e'],['#e0632f','#ffc04d'],['#b8325a','#f7a1b5'],['#34569c','#9db7f0'],['#a8412f','#f2a65a']];
+const ANS=['Lifted','Lifting','Need a hand'];
+function wrap(t,mw,max){const out=[];let l='';for(let w of t.split(/\s+/)){while(x.measureText(w).width>mw&&w.length>3){let n=w.length;while(x.measureText(w.slice(0,n)).width>mw)n--;if(l){out.push(l);l=''}out.push(w.slice(0,n));w=w.slice(n)}
+    const q=l?l+' '+w:w;if(x.measureText(q).width>mw){out.push(l);l=w}else l=q}
+  if(l)out.push(l);if(out.length>max){out.length=max;let e=out[max-1];while(e&&x.measureText(e+'…').width>mw)e=e.slice(0,-1);out[max-1]=e.trim()+'…'}return out}
+function spots(n,top,bot){const c4=W>960,xs=c4?[.13,.87,.31,.69]:[.21,.79],c=xs.length,rows=Math.ceil(n/c),gap=(bot-top)/rows;
+  return Array.from({length:n},(_,i)=>({X:xs[i%c]*W,Y:top+gap*(rows-1-Math.floor(i/c))+gap*.3+(i%2)*Math.min(gap*.14,16),gap}))}
+function drawKites(card){const n=goals.length;if(!n)return;
+  let top=H*.2,bot=H*.72;
+  if(!card){const sh=$(SHEETS[clamp(stage2,0,4)]),say=$('say');top=say.offsetTop+say.offsetHeight+14;bot=sh.hidden?H*.6:Math.max(top+90,sh.offsetTop-20)}
+  const S=spots(n,top,bot),dense=S[0].gap<92,z=card?1:clamp(S[0].gap/95,.62,1),ps=S.map((s,i)=>{const lv=ans[i],m=Math.min(1,S[0].gap/90);
+    const tx=s.X,ty=s.Y+(lv===0?-22:lv===1?-9:lv===2?26:0)*m;if(card)return [tx,ty,lv];
+    const k=kites[i]=kites[i]||{X:W*.5,Y:bot+60,b:clock};k.X+=(tx-k.X)*.06;k.Y+=(ty-k.Y)*.06;return [k.X+(calm?0:Math.sin(clock*.8+i*1.7)*5),k.Y+(calm?0:Math.cos(clock*1.1+i)*3),lv]});
+  x.lineWidth=1;x.strokeStyle='#2c1a3555';ps.forEach(([X,Y],i)=>{const u=X<W/2?.09+.05*(i%3):.9-.05*(i%3);x.beginPath();x.moveTo(X,Y+16*z);x.quadraticCurveTo(mix(X,u*W,.35),mix(Y,H*.75,.75),u*W,hillY(u)-14);x.stroke()});
+  ps.forEach(([X,Y,lv],i)=>{const f=i===first,c=f?['#ffb13d','#ffe08a']:DUO[i%8],s=z*(f?1.28:1);
+    if(f||lv===0){const g=x.createRadialGradient(X,Y,2,X,Y,44*s);g.addColorStop(0,'rgba(255,240,180,.95)');g.addColorStop(1,'rgba(255,240,180,0)');x.fillStyle=g;x.beginPath();x.arc(X,Y,44*s,0,T);x.fill()}
+    x.save();x.translate(X,Y);x.rotate(lv===2?1.9:(X<W/2?.28:-.28)+(card||calm?0:Math.sin(clock+i)*.06));x.scale(s,s);
+    x.fillStyle=c[0];x.beginPath();x.moveTo(0,-21);x.lineTo(-17,-3);x.lineTo(0,20);x.fill();x.fillStyle=c[1];x.beginPath();x.moveTo(0,-21);x.lineTo(17,-3);x.lineTo(0,20);x.fill();
+    x.strokeStyle='#2c1a3577';x.lineWidth=1.2;x.beginPath();x.moveTo(0,-21);x.lineTo(0,20);x.moveTo(-17,-3);x.quadraticCurveTo(0,-13,17,-3);x.stroke();
+    x.fillStyle=c[0];x.beginPath();x.moveTo(0,18);x.lineTo(-6,29);x.lineTo(6,29);x.fill();x.restore();
+    if(card?hid.has(i):S[0].gap<58&&i!==(touch<0?first:touch))return;
+    const fs=card?12.5:13;x.font=`600 ${fs}px Figtree,system-ui,sans-serif`;x.textAlign='center';const L=wrap(goals[i],Math.min(W*.33,card?150:170),dense?1:card?3:2),w=Math.max(...L.map(l=>x.measureText(l).width))+16,h=L.length*16+7,ly=Y+(dense?22:29)*s,lx=clamp(X,w/2+5,W-w/2-5);
+    x.fillStyle=lv===2?'#b8325a':f?'#ffe4a3':'#fff8ea';x.beginPath();x.roundRect(lx-w/2,ly,w,h,9);x.fill();x.fillStyle=lv===2?'#fff':'#2c1a35';L.forEach((l,j)=>x.fillText(l,lx,ly+15.5+j*16))})}
+
+/* ---------- the card, 1080 x 1350, painted from the same scene ---------- */
+let file=null;
+async function paint(){
+  try{await Promise.all([document.fonts.load('40px "Young Serif"'),document.fonts.load('600 16px Figtree')])}catch{}
+  const c=document.createElement('canvas');c.width=1080;c.height=1350;const old={P,doneT};
+  x=c.getContext('2d');x.scale(2,2);P=1;doneT=9;
+  try{layout(540,675);draw(true);
+    const g=x.createLinearGradient(0,535,0,600);g.addColorStop(0,'rgba(22,48,38,0)');g.addColorStop(1,'rgba(22,48,38,.94)');x.fillStyle=g;x.fillRect(0,535,540,140);
+    x.textAlign='center';x.fillStyle='#2c1a35';let q=38;const nm=$('name').value.trim().split(/\s+/)[0]||'My',ti=month?(nm==='My'?'My 2027 sky':nm+'’s 2027 sky'):'Happy New Year 2027';
+    do x.font=`${q--}px "Young Serif",Georgia,serif`;while(x.measureText(ti).width>480&&q>18);x.fillText(ti,270,62);
+    const up=ans.filter(a=>a===0||a===1).length;x.font='500 16px Figtree,system-ui,sans-serif';x.fillText(month?`${month} 2027: ${up} of ${goals.length} rising`:(nm==='My'?'These are my goals to lift':nm+'’s goals to lift this year'),270,90);
+    x.fillStyle='#ffd98a';x.font='600 13px Figtree,system-ui,sans-serif';x.fillText('Lifting first',270,594);
+    x.fillStyle='#fff3dc';x.font='21px "Young Serif",Georgia,serif';wrap(hid.has(first)?'A goal I am keeping to myself':goals[first],470,2).forEach((l,i)=>x.fillText(l,270,618+i*24));
+    x.font='500 12px Figtree,system-ui,sans-serif';x.fillText('Lifted together with Abhinav Srivastava',270,663);
+    $('pic').src=c.toDataURL('image/png');if(LIVE){$('keep').hidden=false;c.toBlob(b=>{file=new File([b],(month?month.toLowerCase()+'-':'')+'2027-sky.png',{type:'image/png'});try{$('share').hidden=!navigator.canShare?.({files:[file]})}catch{}})}
+  }finally{x=main;({P,doneT}=old);size()}}
+
+/* ---------- screens after sunrise ---------- */
+function show(n){stage2=n;touch=-1;SHEETS.forEach((id,i)=>$(id).hidden=i!==n);
+  if(n===1)say('Your sky is flying.',goals.length===1?'One goal in the air.':goals.length+' goals in the air.');
+  if(n===2){const nm=$('name').value.trim().split(/\s+/)[0];say('','');$('cardh').textContent=month?`Your ${month} sky`:`Happy New Year, ${nm}!`;
+    $('sealed').textContent=(!token&&$('letter').value.trim()?'Your letter stays sealed until 31 December 2027. ':'')+(LIVE?'':'To keep the card, press and hold it, or right-click it.');
+    chips('hides',i=>hid.has(i),i=>{hid.has(i)?hid.delete(i):hid.add(i);show(2)});paint()}
+  if(n===3){say('','');$('subj').textContent=($('name').value.trim().split(/\s+/)[0]||'Friend')+', how is it going?';mail()}
+}
+function chips(id,on,tap){const b=$(id),l=b.scrollLeft;b.replaceChildren(...goals.map((g,i)=>{const e=document.createElement('button');e.type='button';e.textContent=g;e.setAttribute('aria-pressed',on(i));e.onclick=()=>tap(i);return e}));b.scrollLeft=l}
+function read(){all=$('goals').value.split(/\n/).map(l=>l.replace(/^[\s\-*•\d.)]+(?=\D)/,'').trim()).filter(Boolean),was=goals.length;goals=all.slice(0,8);kites.length=Math.min(kites.length,goals.length);
+  first=Math.min(first,Math.max(0,goals.length-1));ans=[];hid.clear();if(goals.length>was)bell(SCALE[goals.length+1],1.6,.14);
+  $('pick').hidden=goals.length<2;firsts();$('note').textContent=all.length>8?'Eight kites fit in this sky. The first eight are flying.':NOTE;
+  if(goals.length)say('Your 2027 sky',goals.length===1?'One kite is up. Press Enter to add another.':goals.length+' kites are up.');else say('Happy New Year 2027','We lifted it together.')}
+const firsts=()=>chips('firsts',i=>i===first,i=>{first=i;firsts();bell(880,1.4,.12)});
+const REPLY=['Lifted. That kite flies highest now.','It climbs a little higher.','The kite dips, and Abhinav sees that you asked for a hand.'];
+function mail(){$('list').replaceChildren(...goals.map((g,i)=>{const d=document.createElement('div'),t=document.createElement('p'),f=document.createElement('div');t.className='goal';t.style.margin='0';t.textContent=g;f.className='feel';f.style.padding=0;
+  ANS.forEach((a,j)=>{const b=document.createElement('button');b.type='button';b.textContent=a;b.setAttribute('aria-label',a+': '+g);b.setAttribute('aria-pressed',ans[i]===j);b.onclick=()=>{ans[i]=j;touch=i;for(const o of f.children)o.setAttribute('aria-pressed',o===b);$('reply').textContent=REPLY[j];bell([880,740,440][j],1.6,.14)};f.append(b)});d.append(t,f);return d}))}
+$('goals').oninput=read;
+$('f').onsubmit=e=>{e.preventDefault();if(!goals.length){$('goals').focus();return}show(1)};
+/* ---------- talking to the Google Sheet (live version only) ---------- */
+async function send(o){const q=await fetch(API,{method:'POST',body:JSON.stringify(o)}),d=await q.json();if(!d.ok)throw new Error(d.message||'');return d}
+async function busy(btn,err,word,job){const b=$(btn),e=$(err),t=b.textContent;e.hidden=true;b.disabled=true;b.textContent=word;
+  try{await job()}catch(x1){e.textContent=x1.message&&!/fetch|JSON|network|load/i.test(x1.message)?x1.message:'That did not save. Check your connection and try again.';e.hidden=false}finally{b.disabled=false;b.textContent=t}}
+const chord=()=>[293.7,370,440,587.3,740,880].forEach((f,i)=>bell(f,3,.13,i*.1));
+$('w').onsubmit=e=>{e.preventDefault();month='';if(!LIVE){show(2);chord();return}
+  busy('make','err','Saving your sky',async()=>{const d=await send({action:'join',name:$('name').value,email:$('email').value,goals:all.slice(0,20),first:goals[first],letter:$('letter').value,lend:$('lend').checked,hand:rec.filter((_,i)=>i%Math.ceil(rec.length/40)===0),website:$('website').value});
+    show(2);chord();if(d.already)$('sealed').textContent='This email already has a sky, so the saved goals were not changed. To change them, reply to any email from Abhinav.'})};
+document.querySelector('.back').onclick=()=>show(0);
+$('upd').onclick=()=>{if(!ans.some(a=>a!=null)){$('err2').textContent='Tap an answer for at least one goal.';$('err2').hidden=false;return}
+  busy('upd','err2','Saving',async()=>{if(LIVE)await send({action:'check',token,answers:goals.map((g,i)=>ans[i]??null),word:$('word').value});show(2);chord()})};
+$('stop').onclick=()=>busy('stop','err3','Stopping',async()=>{await send({action:'stop',token});$('byeh').textContent='Done. No more emails.';$('byep').textContent='If you change your mind, write to Abhinav and he will add you back.';$('stop').hidden=true});
+$('down').onclick=()=>{if(!file)return;const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+$('share').onclick=()=>navigator.share({files:[file],text:'I lifted the first sunrise of 2027, and I did not lift it alone. Your turn: '+location.origin+location.pathname}).catch(()=>{});
+if(LIVE){$('note').textContent=NOTE;$('promise').textContent='Your details go to Abhinav’s private Google Sheet. One email a month in 2027. Stop any time.';
+  const m=location.hash.match(/^#(me|bye)-([a-z0-9-]{20,})$/i);
+  if(m){token=m[2];used=done=true;P=1;doneT=9;stage2=9;
+    if(m[1]==='bye'){say('','');setTimeout(()=>show(4))}
+    else{setTimeout(()=>say('Opening your sky.',''));fetch(API+'?action=me&t='+token).then(q=>q.json()).then(d=>{if(!d.ok)throw 0;$('name').value=d.name;goals=all=d.goals.slice(0,8);first=Math.max(0,goals.indexOf(d.first));ans=d.answers||[];month=d.month;show(3)}).catch(()=>say('This link did not open.','Reply to the email and Abhinav will help.'))}}
+  else fetch(API+'?action=hands').then(q=>q.json()).then(d=>{crowd=d.hands||[];if(helpT<0&&!done)reset2()}).catch(()=>{})}
+document.querySelectorAll('.again').forEach(b=>b.onclick=()=>{for(const i of FIELDS)$(i).value='';$('lend').checked=false;$('pick').hidden=true;token='';month='';reset();cv.focus({preventScroll:true})});
+
+/* ---------- run ---------- */
+const ro=new ResizeObserver(size);ro.observe(stage);
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({s:stage2,v:FIELDS.map(i=>$(i).value),l:$('lend').checked,first,ans,month,h:[...hid]}));
+hot?.ready?.(d=>{if(d&&d.s>=0&&Array.isArray(d.v)){used=done=true;P=1;doneT=9;helpT=-1;FIELDS.forEach((i,n)=>$(i).value=d.v[n]||'');$('lend').checked=!!d.l;read();first=d.first||0;firsts();ans=d.ans||[];month=d.month||'';hid=new Set(d.h||[]);show(goals.length?d.s:0)}});
+let last=performance.now();
+(function loop(n){const dt=clamp((n-last)/1000,0,.05);last=n;step(dt);draw();requestAnimationFrame(loop)})(last);
+}
+</script>
+</body>
+</html>
